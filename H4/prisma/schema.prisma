@@ -1,0 +1,54 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  password  String
+  credits   Int      @default(170)
+  lastReset DateTime @default(now())
+  images    Image[]
+  mangas    Manga[]
+}
+
+model Image {
+  id        String   @id @default(uuid())
+  url       String
+  prompt    String
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id])
+  userId    String
+}
+
+model Manga {
+  id        String   @id @default(uuid())
+  title     String
+  user      User     @relation(fields: [userId], references: [id])
+  userId    String
+  pages     MangaPage[]
+  createdAt DateTime @default(now())
+}
+
+model MangaPage {
+  id        String   @id @default(uuid())
+  manga     Manga    @relation(fields: [mangaId], references: [id])
+  mangaId   String
+  order     Int
+  panels    MangaPanel[]
+}
+
+model MangaPanel {
+  id        String   @id @default(uuid())
+  page      MangaPage @relation(fields: [pageId], references: [id])
+  pageId    String
+  order     Int
+  imageUrl  String?
+  prompt    String?
+  text      String?
+}
